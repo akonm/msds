@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极速狂飙 - 赛车躲避障碍游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="game-header">
+            <h1>🏎️ 极速狂飙</h1>
+            <div class="score-board">
+                <div class="score-item">
+                    <span class="label">得分：</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">最高分：</span>
+                    <span id="highScore" class="value">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="label">速度：</span>
+                    <span id="speed" class="value">1.0x</span>
+                </div>
+            </div>
+            <button id="musicBtn" class="music-btn" title="关闭音乐">🔊</button>
+        </div>
+
+        <div class="game-wrapper">
+            <canvas id="gameCanvas" width="400" height="700"></canvas>
+            
+            <!-- 音乐询问对话框 -->
+            <div id="musicPrompt" class="overlay hidden">
+                <div class="overlay-content">
+                    <h2>🎵 背景音乐</h2>
+                    <p style="font-size: 1.2em; margin: 20px 0;">是否开启背景音乐？</p>
+                    <p style="font-size: 0.9em; opacity: 0.8;">您可以随时通过右上角按钮控制音乐开关</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+                        <button id="musicYesBtn" class="btn btn-primary">🔊 开启音乐</button>
+                        <button id="musicNoBtn" class="btn btn-secondary">🔇 静音游戏</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="startScreen" class="overlay">
+                <div class="overlay-content">
+                    <h2>准备开始</h2>
+                    <p style="font-size: 1em; margin-bottom: 15px;">使用方向键或 WASD 键控制赛车，躲避或摧毁障碍物！</p>
+                    <p style="font-size: 0.85em; color: #4ecca3; margin-bottom: 10px;">🖥️ 游戏将自动进入全屏模式</p>
+                    
+                    <div style="margin: 12px 0; font-size: 0.88em; line-height: 1.6;">
+                        <p><strong>🚗 障碍物：</strong></p>
+                        <p>🏎️ 跑车-伤害12 | 🚙 轿车-伤害15 | 🚚 卡车-伤害25 | 🚌 大巴-伤害30</p>
+                        
+                        <p style="margin-top: 10px;"><strong>🔫 武器系统：</strong></p>
+                        <p>💠 子弹-伤害20 | 🚀 追踪导弹-60 | ⚡ 穿透激光-100</p>
+                        
+                        <p style="margin-top: 10px;"><strong>👾 BOSS战：</strong></p>
+                        <p style="color: #ff6b6b;">速度达到1.5x时触发BOSS！击败获得1000分！</p>
+                        
+                        <p style="margin-top: 10px;"><strong>🎁 道具：</strong></p>
+                        <p>❤️ 回血+30 | 🛡️ 无敌5秒 | 💣 清屏炸弹 | 📦 各类弹药</p>
+                        
+                        <p style="margin-top: 10px;">❤️ 血量100，耗尽游戏结束</p>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 12px; background: rgba(255,255,255,0.1); border-radius: 10px; font-size: 0.85em;">
+                        <p><strong>⌨️ 操作：</strong></p>
+                        <p style="margin: 6px 0;">
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">↑↓←→</kbd> 
+                            或 
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">WASD</kbd>
+                            - 移动
+                        </p>
+                        <p style="margin: 6px 0;">
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">J</kbd>/
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">Space</kbd> 
+                            - 发射武器
+                        </p>
+                        <p style="margin: 6px 0;">
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">Q</kbd>/
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">E</kbd> 
+                            - 切换武器
+                            <span style="opacity: 0.7;">（或 1/2/3）</span>
+                        </p>
+                        <p style="margin: 6px 0;">
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">P</kbd>/
+                            <kbd style="background: rgba(255,255,255,0.3); padding: 2px 6px; border-radius: 3px; font-size: 0.9em;">Esc</kbd> 
+                            - 暂停
+                        </p>
+                        <p style="margin: 6px 0;">📱 移动端：触摸屏幕移动</p>
+                    </div>
+                    
+                    <button id="startBtn" class="btn btn-primary">开始游戏</button>
+                </div>
+            </div>
+
+            <div id="gameOverScreen" class="overlay hidden">
+                <div class="overlay-content">
+                    <h2>游戏结束</h2>
+                    <p class="final-score">你的得分：<span id="finalScore">0</span></p>
+                    <p class="high-score-msg" id="highScoreMsg"></p>
+                    <button id="restartBtn" class="btn btn-primary">再玩一次</button>
+                </div>
+            </div>
+
+            <div id="pauseScreen" class="overlay hidden">
+                <div class="overlay-content">
+                    <h2>游戏暂停</h2>
+                    <button id="resumeBtn" class="btn btn-primary">继续游戏</button>
+                    <button id="backBtn" class="btn btn-secondary">返回主菜单</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
+
+
